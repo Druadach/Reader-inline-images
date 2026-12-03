@@ -56,6 +56,7 @@ public:
     bool              isEnd() const;
 
     IBook*            book() const;
+    const BookImage*  imageAt(int x, int y) const;   // 命中测试：光标下的正文插图
     float             progress() const;
     std::wstring      progressStr() const;
 
@@ -94,7 +95,6 @@ private:
     void              setError(BookErrno err);
     void              setTextStyles();
     Image*            imageCache(int index, const BookImage* img);
-    const BookImage*  imageAt(int x, int y) const;   // 命中测试：光标下的正文插图
     void              clearImageCache();
     bool              isChapterReady(int chapterIdx);
     bool              fetchChapter(FetchType type, int chapterIdx = -1, int n = 1);
