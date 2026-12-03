@@ -151,6 +151,9 @@ protected:
     bool            m_isSwitching;
     bool            m_isCreating;
     bool            m_autoPageEnabled;
+    bool            m_imageClickPending;   // 单击图片后等一个双击间隔
+    DWORD           m_imageClickTick;
+    bool            m_imageClickPageDown;
     bool            m_autoPagePaused;
     NOTIFYICONDATA  m_nid;
 };

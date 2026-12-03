@@ -107,4 +107,5 @@
 #define IDT_BOOKSYNCPROGRESS        (IDT_USER_BEGIN + 6)
 #define IDT_BOOKSAVEFILE            (IDT_USER_BEGIN + 7)
 #define IDT_BOOKIDLEFETCH           (IDT_USER_BEGIN + 8)
+#define IDT_IMAGE_CLICK             (IDT_USER_BEGIN + 9)
 #define IDT_USER_END                (IDT_USER_BEGIN + 0xff)
