@@ -1,0 +1,32 @@
+name: build-reader
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build x64 Release
+        shell: cmd
+        run: msbuild Reader\Reader.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /v:m
+
+      - name: Locate artifact
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -Filter Reader.exe | ForEach-Object { "$($_.FullName) $($_.Length) bytes" }
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reader-x64
+          path: |
+            **/Reader.exe
+            **/*.pdb
+          if-no-files-found: error
