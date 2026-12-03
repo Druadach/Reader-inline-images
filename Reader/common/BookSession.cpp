@@ -641,6 +641,7 @@ const BookImage* BookSession::imageAt(int x, int y) const
             {
                 if (x >= left && x < left + c.w && y >= lineTop && y < lineTop + line.h)
                 {
+                    { FILE* fp = _wfopen(L"C:\\reader-test\\dbg.txt", L"a"); if (fp) { fwprintf(fp, L"[hitOK] idx=%d rect=%d,%d..%d,%d\n", c.index, left, lineTop, left + c.w, lineTop + line.h); fclose(fp); } }
                     return m_book->image(c.index);
                 }
             }

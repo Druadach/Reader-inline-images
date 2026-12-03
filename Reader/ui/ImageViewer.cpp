@@ -2,6 +2,17 @@
 #include "IRenderer.h"
 #include <windowsx.h>
 #include <algorithm>
+#include <cstdio>
+
+static void vlog(const char* fmt, ...)
+{
+    FILE* fp = _wfopen(L"C:\\reader-test\\dbg.txt", L"a");
+    if (!fp) return;
+    va_list ap; va_start(ap, fmt);
+    vfprintf(fp, fmt, ap);
+    va_end(ap);
+    fclose(fp);
+}
 
 namespace
 {
@@ -54,6 +65,7 @@ bool ImageViewer::create(HWND owner, const BookImage* image)
 {
     // 解码一次，转成 HBITMAP；渲染器的 Image 对象用完即删，位图独立
     Image* decoded = IRenderer::instance()->loadImageFromStream(image->data.data(), (int)image->data.size());
+    vlog("[viewer] decode=%p size=%d\n", (void*)decoded, (int)image->data.size());
     if (!decoded) return false;
 
     m_width = decoded->width();
@@ -61,6 +73,7 @@ bool ImageViewer::create(HWND owner, const BookImage* image)
     m_hasAlpha = decoded->hasAlpha();
     m_hBitmap = decoded->getHBITMAP();
     delete decoded;
+    vlog("[viewer] bitmap=%p %dx%d alpha=%d\n", (void*)m_hBitmap, m_width, m_height, (int)m_hasAlpha);
     if (!m_hBitmap || m_width <= 0 || m_height <= 0) return false;
 
     WNDCLASSEXW wc = { sizeof(WNDCLASSEXW) };
@@ -72,7 +85,7 @@ bool ImageViewer::create(HWND owner, const BookImage* image)
         wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
         wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
         wc.lpszClassName = kViewerClass;
-        if (!RegisterClassExW(&wc)) return false;
+        if (!RegisterClassExW(&wc)) { vlog("[viewer] RegisterClass fail %lu\n", GetLastError()); return false; }
     }
 
     // 居中放在 owner 所在显示器的工作区，最大 90%
@@ -97,6 +110,7 @@ bool ImageViewer::create(HWND owner, const BookImage* image)
 
     m_hWnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, kViewerClass, L"查看图片",
         WS_POPUP, x, y, winW, winH, owner, NULL, GetModuleHandleW(NULL), this);
+    vlog("[viewer] CreateWindow hwnd=%p err=%lu size=%dx%d scale=%.3f\n", (void*)m_hWnd, GetLastError(), winW, winH, m_scale);
     if (!m_hWnd) return false;
 
     m_offsetX = kMargin;
