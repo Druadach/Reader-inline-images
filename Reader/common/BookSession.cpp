@@ -628,7 +628,6 @@ const BookImage* BookSession::imageAt(int x, int y) const
 {
     if (!m_book || !m_book->text() || m_pageInfo.lines.empty()) return nullptr;
 
-    { FILE* fp = _wfopen(L"C:\\reader-test\\dbg.txt", L"a"); if (fp) { fwprintf(fp, L"[hit] x=%d y=%d lines=%d px=%d py=%d\n", x, y, (int)m_pageInfo.lines.size(), m_pageInfo.x, m_pageInfo.y); fclose(fp); } }
 
     int lineTop = m_pageInfo.y;
     for (const auto& line : m_pageInfo.lines)
@@ -641,7 +640,6 @@ const BookImage* BookSession::imageAt(int x, int y) const
             {
                 if (x >= left && x < left + c.w && y >= lineTop && y < lineTop + line.h)
                 {
-                    { FILE* fp = _wfopen(L"C:\\reader-test\\dbg.txt", L"a"); if (fp) { fwprintf(fp, L"[hitOK] idx=%d rect=%d,%d..%d,%d\n", c.index, left, lineTop, left + c.w, lineTop + line.h); fclose(fp); } }
                     return m_book->image(c.index);
                 }
             }
@@ -694,7 +692,6 @@ void BookSession::drawPage(HDC hdc, const RECT& rect)
                 const BookImage* img = m_book->image(c.index);
                 if (img && !img->data.empty())
                 {
-                    { FILE* fp = _wfopen(L"C:\\reader-test\\dbg.txt", L"a"); if (fp) { fwprintf(fp, L"[draw] idx=%d cw=%d ch=%d lineh=%d x=%d y=%d px=%d py=%d page=%dx%d img=%dx%d\n", c.index, c.w, c.h, line.h, line.x, y, m_pageInfo.x, m_pageInfo.y, m_width, m_height, img->width, img->height); fclose(fp); } }
                     RECT irc = { x, y, x + c.w, y + line.h };
                     Image* image = imageCache(c.index, img);
                     if (image) renderer->drawImage(image, irc, true);   // 等比缩放
