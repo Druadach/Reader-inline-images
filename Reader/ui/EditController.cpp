@@ -47,6 +47,8 @@ void EditController::beginEdit()
 
     // disable menu
     m_mainWin->enableMenu(m_mainWin->m_hMenu, FALSE);
+    // 编辑期间注销全局热键：否则 Alt+H 等系统级热键会抢走输入框按键
+    m_mainWin->registerHotKey(false);
 
     BOOL readonly = !m_mainWin->m_session->book()->isEditSupport();
     if (m_hFont) DeleteObject(m_hFont);
@@ -98,6 +100,7 @@ void EditController::endEdit()
     }
 
     m_mainWin->enableMenu(m_mainWin->m_hMenu, TRUE);
+    m_mainWin->registerHotKey(true);
     ShowWindow(m_hWnd, SW_HIDE);
     m_isEditing = false;
     if (m_originalMode != DisplayMode::NORMAL) m_mainWin->switchDisplayMode(m_originalMode);
@@ -166,6 +169,12 @@ LRESULT CALLBACK EditController::subclassProc(HWND hWnd, UINT uMsg, WPARAM wPara
         if ('S' == wParam && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
         {
             this_->endEdit();
+            return 0;
+        }
+        // Ctrl+A 全选：显式处理，不依赖 EDIT 默认行为（只读/多行场景下会失效）
+        if ('A' == wParam && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
+        {
+            SendMessage(hWnd, EM_SETSEL, 0, -1);
             return 0;
         }
         // fast key
