@@ -1329,7 +1329,6 @@ bool MainWin::exportImage(const BookImage* image)
     const bool ok = (image->data.size() == fwrite(image->data.data(), 1, image->data.size(), fp));
     fclose(fp);
     if (!ok) messageBox(IDS_EXPORT_FAILED, IDS_ERROR, MB_ICONERROR | MB_OK);
-    else messageBox(IDS_EXPORT_COMPLETED, IDS_TIPS, MB_ICONINFORMATION | MB_OK);
     return true;
 }
 
