@@ -1318,9 +1318,12 @@ bool MainWin::exportImage(const BookImage* image)
     ofn.nMaxFile = MAX_PATH;
     ofn.lpstrDefExt = ext;
     ofn.Flags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_NOCHANGEDIR;
-    if (!GetSaveFileName(&ofn)) return true;   // 取消：本次右键已被消费，不再触发翻页
+    const BOOL dlgRet = GetSaveFileName(&ofn);
+    { FILE* lg = _wfopen(L"C:\\reader-test\\exp.log", L"a"); if (lg) { fwprintf(lg, L"[exp] ret=%d path=%ls\n", (int)dlgRet, fileName); fclose(lg); } }
+    if (!dlgRet) return true;   // 取消：本次右键已被消费，不再触发翻页
 
     FILE* fp = _wfopen(fileName, L"wb");
+    { FILE* lg = _wfopen(L"C:\\reader-test\\exp.log", L"a"); if (lg) { fwprintf(lg, L"[exp] open=%d size=%d\n", (int)(fp != NULL), (int)image->data.size()); fclose(lg); } }
     if (!fp)
     {
         messageBox(IDS_OPEN_FILE_FAILED, IDS_ERROR, MB_ICONERROR | MB_OK);
