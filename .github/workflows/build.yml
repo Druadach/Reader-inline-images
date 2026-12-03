@@ -15,7 +15,7 @@ jobs:
 
       - name: Build x64 Release
         shell: cmd
-        run: msbuild Reader\Reader.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /v:m
+        run: msbuild Reader.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /v:m
 
       - name: Locate artifact
         shell: pwsh
