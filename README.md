@@ -1,4 +1,8 @@
 # Reader
+> **本仓库是 [binbyu/Reader](https://github.com/binbyu/Reader) 的个人修改分支**，在上游基础上增加了「EPUB 正文插图显示」与「右键导出原图」。**改动清单、构建方式与已知限制见 [FORK.md](FORK.md)**；上游原有的功能说明、下载链接与文档见下文。
+>
+> This is a personal fork of [binbyu/Reader](https://github.com/binbyu/Reader) adding inline EPUB image rendering and image export. See [FORK.md](FORK.md) for the diff, build steps and known limits.
+
 
 <p align="center">
   <img src="doc/images/reader.ico" alt="Reader Logo" width="80" height="80" onerror="this.style.display='none'"/>
