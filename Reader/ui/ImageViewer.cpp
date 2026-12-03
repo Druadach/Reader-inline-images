@@ -108,7 +108,7 @@ bool ImageViewer::create(HWND owner, const BookImage* image)
     int x = work.left + (work.right - work.left - winW) / 2;
     int y = work.top + (work.bottom - work.top - winH) / 2;
 
-    m_hWnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, kViewerClass, L"查看图片",
+    m_hWnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, kViewerClass, L"",
         WS_POPUP, x, y, winW, winH, owner, NULL, GetModuleHandleW(NULL), this);
     vlog("[viewer] CreateWindow hwnd=%p err=%lu size=%dx%d scale=%.3f\n", (void*)m_hWnd, GetLastError(), winW, winH, m_scale);
     if (!m_hWnd) return false;
