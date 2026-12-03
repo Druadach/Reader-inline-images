@@ -346,6 +346,7 @@ bool LayoutText::paragraphToLines(int start, int length, int renderW, int render
         int h = (int)((long long)renderW * img->height / img->width);   // 按阅读区宽度等比
         if (h < 1) h = 1;
         if (renderH > 0 && h > renderH) h = renderH;                   // 超高图裁到一页高，避免翻页死循环
+        { FILE* fp = _wfopen(L"C:\\reader-test\\dbg.txt", L"a"); if (fp) { fwprintf(fp, L"[layout] start=%d renderW=%d renderH=%d img=%dx%d h=%d\n", start, renderW, renderH, img->width, img->height, h); fclose(fp); } }
         LineInfo li = {0};
         li.start = start;
         li.length = 1;
