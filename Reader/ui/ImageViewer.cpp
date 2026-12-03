@@ -83,7 +83,7 @@ bool ImageViewer::create(HWND owner, const BookImage* image)
     const int maxW = (int)((work.right - work.left) * 0.9);
     const int maxH = (int)((work.bottom - work.top) * 0.9);
 
-    double fit = std::min((double)maxW / m_width, (double)maxH / m_height);
+    double fit = (std::min)((double)maxW / m_width, (double)maxH / m_height);
     if (fit > 1.0) fit = 1.0;             // 小图不放大
     m_scale = fit;
 
