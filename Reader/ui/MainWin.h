@@ -58,6 +58,7 @@ protected:
     LRESULT onRestoreDefault(UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT onClear(UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT onExport(UINT message, WPARAM wParam, LPARAM lParam);
+    bool exportImage(const BookImage* image);   // 右键导出正文插图
     LRESULT onView(UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT onMark(UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT onSaveSettingResult(UINT message, WPARAM wParam, LPARAM lParam);

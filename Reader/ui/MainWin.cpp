@@ -20,6 +20,8 @@
 #include "https.h"
 #endif
 #include <windowsx.h>
+#include <cstring>
+#include <cstdio>
 
 MainWin::MainWin(HINSTANCE hInstance)
     : Window(hInstance, config(hInstance), nullptr)
@@ -769,6 +771,11 @@ LRESULT MainWin::onMouseDown(UINT message, WPARAM wParam, LPARAM lParam)
         break;
     case WM_RBUTTONDOWN:
         if (mouseLRHide()) return TRUE;
+        if (m_session)
+        {
+            const BookImage* img = m_session->imageAt(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
+            if (img && !img->data.empty() && exportImage(img)) return TRUE;
+        }
         if (MousePageMode::CLICK_ANYWHERE == m_data.paging.mouseMode)
         {
             return onPageUp(message, wParam, lParam);
@@ -1255,6 +1262,75 @@ LRESULT MainWin::onClear(UINT message, WPARAM wParam, LPARAM lParam)
     }
     m_session->clear();
     return TRUE;
+}
+
+static std::wstring utf8ToWideName(const std::string& s)
+{
+    if (s.empty()) return std::wstring();
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
+    if (n <= 0) return std::wstring();
+    std::wstring w((size_t)n, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), &w[0], n);
+    return w;
+}
+
+bool MainWin::exportImage(const BookImage* image)
+{
+    if (!image || image->data.empty()) return false;
+
+    // 扩展名按 magic 字节判定，不信任 href 后缀
+    const unsigned char* d = image->data.data();
+    const size_t n = image->data.size();
+    const wchar_t* ext = L"png";
+    if (n >= 3 && 0xFF == d[0] && 0xD8 == d[1] && 0xFF == d[2]) ext = L"jpg";
+    else if (n >= 4 && 'G' == d[0] && 'I' == d[1] && 'F' == d[2]) ext = L"gif";
+    else if (n >= 2 && 'B' == d[0] && 'M' == d[1]) ext = L"bmp";
+    else if (n >= 12 && 0 == memcmp(d, "RIFF", 4) && 0 == memcmp(d + 8, "WEBP", 4)) ext = L"webp";
+
+    // 默认文件名取 href 的 basename
+    std::wstring name;
+    if (!image->href.empty())
+    {
+        std::string href = image->href;
+        size_t pos = href.find_last_of("/\\");
+        if (std::string::npos != pos) href = href.substr(pos + 1);
+        pos = href.find_last_of('.');
+        if (std::string::npos != pos && pos > 0) href = href.substr(0, pos);
+        name = utf8ToWideName(href);
+    }
+    if (name.empty())
+    {
+        wchar_t buf[64] = { 0 };
+        swprintf(buf, 64, L"image_%d", image->index);
+        name = buf;
+    }
+    name += L".";
+    name += ext;
+
+    wchar_t fileName[MAX_PATH] = { 0 };
+    wcsncpy(fileName, name.c_str(), MAX_PATH - 1);
+
+    OPENFILENAME ofn = { 0 };
+    ofn.lStructSize = sizeof(OPENFILENAME);
+    ofn.hwndOwner = m_hWnd;
+    ofn.lpstrFilter = L"\u56FE\u7247 (*.png;*.jpg;*.gif;*.bmp;*.webp)\0*.png;*.jpg;*.gif;*.bmp;*.webp\0\u6240\u6709\u6587\u4EF6 (*.*)\0*.*\0\0";
+    ofn.lpstrFile = fileName;
+    ofn.nMaxFile = MAX_PATH;
+    ofn.lpstrDefExt = ext;
+    ofn.Flags = OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_NOCHANGEDIR;
+    if (!GetSaveFileName(&ofn)) return true;   // 取消：本次右键已被消费，不再触发翻页
+
+    FILE* fp = _wfopen(fileName, L"wb");
+    if (!fp)
+    {
+        messageBox(IDS_OPEN_FILE_FAILED, IDS_ERROR, MB_ICONERROR | MB_OK);
+        return true;
+    }
+    const bool ok = (image->data.size() == fwrite(image->data.data(), 1, image->data.size(), fp));
+    fclose(fp);
+    if (!ok) messageBox(IDS_EXPORT_FAILED, IDS_ERROR, MB_ICONERROR | MB_OK);
+    else messageBox(IDS_EXPORT_COMPLETED, IDS_TIPS, MB_ICONINFORMATION | MB_OK);
+    return true;
 }
 
 LRESULT MainWin::onExport(UINT message, WPARAM wParam, LPARAM lParam)
