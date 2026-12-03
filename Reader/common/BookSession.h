@@ -77,8 +77,6 @@ public:
 
     int               pageLength() const;
     const PageInfo&   pageInfo() const;
-    // 客户区坐标命中正文插图（双击放大用）
-    const BookImage*  imageAt(int x, int y) const;
     void              drawPage(HDC hdc, const RECT& rect);
 
     void              updateStyles();

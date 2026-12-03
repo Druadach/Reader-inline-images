@@ -624,32 +624,6 @@ const PageInfo& BookSession::pageInfo() const
     return m_pageInfo;
 }
 
-const BookImage* BookSession::imageAt(int x, int y) const
-{
-    if (!m_book || !m_book->text() || m_pageInfo.lines.empty()) return nullptr;
-
-
-    int lineTop = m_pageInfo.y;
-    for (const auto& line : m_pageInfo.lines)
-    {
-        int left = line.x + m_pageInfo.x;
-        for (size_t i = 0; i < line.chars.size(); ++i)
-        {
-            const CharInfo& c = line.chars[i];
-            if (c.index >= 0 && c.index < m_book->length() && m_book->text()[c.index] == IMG_CHAR)
-            {
-                if (x >= left && x < left + c.w && y >= lineTop && y < lineTop + line.h)
-                {
-                    return m_book->image(c.index);
-                }
-            }
-            left += c.w + m_pageInfo.cGap;
-        }
-        lineTop += line.h + line.gap;
-    }
-    return nullptr;
-}
-
 void BookSession::drawPage(HDC hdc, const RECT& rect)
 {
     if (!m_book || isLoading()) return;

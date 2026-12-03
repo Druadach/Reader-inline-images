@@ -1,5 +1,4 @@
 #include "MainWin.h"
-#include "ImageViewer.h"
 #include "resource.h"
 #include "Logger.h"
 #include "Utils.h"
@@ -44,9 +43,6 @@ MainWin::MainWin(HINSTANCE hInstance)
     , m_isCreating(false)
     , m_autoPageEnabled(false)
     , m_autoPagePaused(false)
-    , m_imageClickPending(false)
-    , m_imageClickTick(0)
-    , m_imageClickPageDown(true)
 {
     ZeroMemory(&m_nid, sizeof(m_nid));
     m_nid.cbSize = sizeof(NOTIFYICONDATA);
@@ -745,64 +741,6 @@ LRESULT MainWin::onMouseDown(UINT message, WPARAM wParam, LPARAM lParam)
     {
     case WM_LBUTTONDOWN:
         if (mouseLRHide()) return TRUE;
-        {
-            POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
-            const BookImage* image = m_session->imageAt(pt.x, pt.y);
-            if (image)
-            {
-                // 图片上双击 = 放大查看；单击照常翻页，但要等一个双击间隔
-                if (m_imageClickPending && (GetTickCount() - m_imageClickTick) <= GetDoubleClickTime())
-                {
-                    KillTimer(m_hWnd, IDT_IMAGE_CLICK);
-                    m_imageClickPending = false;
-                    ImageViewer::show(m_hWnd, image);
-                    return TRUE;
-                }
-                if (m_imageClickPending)
-                {
-                    KillTimer(m_hWnd, IDT_IMAGE_CLICK);
-                    m_imageClickPending = false;
-                }
-
-                bool pageDown = true;
-                if (MousePageMode::CLICK_ANYWHERE == m_data.paging.mouseMode)
-                {
-                    pageDown = true;
-                }
-                else if (MousePageMode::CLICK_SIDES == m_data.paging.mouseMode)
-                {
-                    RECT rc = drawTextRect();
-                    rc.left = rc.right / 3 * 2;
-                    if (PtInRect(&rc, pt))
-                    {
-                        pageDown = true;
-                    }
-                    else
-                    {
-                        rc.left = 0;
-                        rc.right = rc.right / 3;
-                        if (!PtInRect(&rc, pt)) return TRUE;   // 中间区域不翻页
-                        pageDown = false;
-                    }
-                }
-                else
-                {
-                    return TRUE;   // 该模式不靠点击翻页
-                }
-
-                m_imageClickPending = true;
-                m_imageClickTick = GetTickCount();
-                m_imageClickPageDown = pageDown;
-                SetTimer(m_hWnd, IDT_IMAGE_CLICK, GetDoubleClickTime() + 30, NULL);
-                return TRUE;
-            }
-
-            if (m_imageClickPending)
-            {
-                KillTimer(m_hWnd, IDT_IMAGE_CLICK);
-                m_imageClickPending = false;
-            }
-        }
         if (MousePageMode::CLICK_ANYWHERE == m_data.paging.mouseMode)
         {
             return onPageDown(message, wParam, lParam);
@@ -1008,15 +946,6 @@ LRESULT MainWin::onTimer(UINT message, WPARAM wParam, LPARAM lParam)
     case IDT_SAVESETTING:
         KillTimer(m_hWnd, IDT_SAVESETTING);
         Settings::instance().save();
-        break;
-    case IDT_IMAGE_CLICK:
-        KillTimer(m_hWnd, IDT_IMAGE_CLICK);
-        if (m_imageClickPending)
-        {
-            m_imageClickPending = false;
-            if (m_imageClickPageDown) onPageDown(message, wParam, lParam);
-            else onPageUp(message, wParam, lParam);
-        }
         break;
     case IDT_AUTOPAGING:
         if (AutoPageMode::PAGE_FLIP == m_data.paging.autoMode)
